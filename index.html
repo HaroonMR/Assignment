@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SVG Draw with Color</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    .toolbar {
+      margin-bottom: 10px;
+    }
+
+    .board {
+      width: 900px;
+      height: 500px;
+      border: 2px solid #333;
+      background: white;
+      cursor: crosshair;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+
+<h2>SVG Draw Board</h2>
+
+<div class="toolbar">
+  <label>
+    Stroke Color:
+    <input type="color" id="colorPicker" value="#000000">
+  </label>
+</div>
+
+<svg id="svgBoard" class="board"></svg>
+
+<script>
+  const svg = document.getElementById("svgBoard");
+  const colorPicker = document.getElementById("colorPicker");
+
+  let isDrawing = false;
+  let currentPath = null;
+  let currentColor = colorPicker.value;
+
+  colorPicker.addEventListener("input", (e) => {
+    currentColor = e.target.value;
+  });
+
+  function getPoint(evt) {
+    const rect = svg.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function startDrawing(evt) {
+    isDrawing = true;
+    const { x, y } = getPoint(evt);
+
+    currentPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    currentPath.setAttribute("fill", "none");
+    currentPath.setAttribute("stroke", currentColor);
+    currentPath.setAttribute("stroke-width", "3");
+    currentPath.setAttribute("stroke-linecap", "round");
+    currentPath.setAttribute("stroke-linejoin", "round");
+    currentPath.setAttribute("d", `M ${x} ${y}`);
+
+    svg.appendChild(currentPath);
+  }
+
+  function draw(evt) {
+    if (!isDrawing) return;
+
+    const { x, y } = getPoint(evt);
+    const d = currentPath.getAttribute("d");
+    currentPath.setAttribute("d", d + ` L ${x} ${y}`);
+  }
+
+  function stopDrawing() {
+    isDrawing = false;
+    currentPath = null;
+  }
+
+  // Mouse events
+  svg.addEventListener("mousedown", startDrawing);
+  svg.addEventListener("mousemove", draw);
+  window.addEventListener("mouseup", stopDrawing);
+
+  // Touch events
+  svg.addEventListener("touchstart", startDrawing);
+  svg.addEventListener("touchmove", draw);
+  window.addEventListener("touchend", stopDrawing);
+</script>
+
+</body>
+</html>
